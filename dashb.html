@@ -2,481 +2,430 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GSM Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>GSM Pro Suite | Distance Table & Image Vault</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        /* Custom CSS */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f0f2f5;
-            height: 100vh;
-        }
-        
-        /* Login Page Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui; background: #eef2f7; height: 100vh; overflow: hidden; }
         .login-container {
             height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(145deg, #0B2F9E, #1E3C72);
         }
         .login-card {
-            background: white;
+            background: rgba(255,255,255,0.95);
             padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border-radius: 32px;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2);
         }
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .login-header h3 {
-            color: #333;
-            margin-bottom: 10px;
-        }
-        .login-header p {
-            color: #666;
-            font-size: 14px;
-        }
-        
-        /* Dashboard Styles */
-        .dashboard-container {
-            display: none;
-            height: 100vh;
-        }
+        .dashboard-container { display: none; height: 100vh; overflow: hidden; }
         .sidebar {
-            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(180deg, #101935, #1B2A4A);
             color: white;
-            min-height: 100vh;
-            padding: 20px;
             position: fixed;
             left: 0;
             top: 0;
             width: 280px;
-        }
-        .sidebar h4 {
-            margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .sidebar ul {
-            list-style: none;
-            padding: 0;
-        }
-        .sidebar ul li {
-            padding: 12px 15px;
-            margin: 5px 0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .sidebar ul li:hover {
-            background: rgba(255,255,255,0.1);
-        }
-        .sidebar ul li.active {
-            background: rgba(255,255,255,0.2);
-        }
-        .sidebar ul li i {
-            margin-right: 10px;
-        }
-        .main-content {
-            margin-left: 280px;
-            padding: 20px;
             height: 100vh;
+            z-index: 10;
             overflow-y: auto;
         }
-        
-        /* Right Side - Image Upload */
-        .right-side {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            min-height: 300px;
-            margin-bottom: 20px;
-        }
-        .upload-area {
-            border: 2px dashed rgba(255,255,255,0.5);
-            border-radius: 10px;
-            padding: 30px;
-            text-align: center;
+        .sidebar h4 { font-weight: 600; margin-bottom: 35px; padding: 20px 20px 0 20px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+        .sidebar ul li {
+            padding: 12px 20px;
+            margin: 6px 12px;
+            border-radius: 14px;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: 0.2s;
         }
-        .upload-area:hover {
-            border-color: white;
-            background: rgba(255,255,255,0.1);
-        }
-        .upload-area i {
-            font-size: 48px;
-            margin-bottom: 15px;
-        }
-        
-        /* Comments Section - Left Side */
-        .comments-section {
-            background: #667eea;
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            height: auto;
-            margin-bottom: 20px;
-        }
-        .comment-item {
-            background: rgba(255,255,255,0.1);
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-        }
-        
-        /* History Page */
-        .history-item {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        
-        /* Utility Classes */
-        .page-section {
-            display: none;
-        }
-        .page-section.active {
-            display: block;
-        }
-        .navbar {
-            background: white;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .btn-logout {
-            background: #dc3545;
-            color: white;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        .btn-logout:hover {
-            background: #c82333;
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 60px;
-                padding: 10px;
-            }
-            .sidebar h4 {
-                display: none;
-            }
-            .sidebar ul li span {
-                display: none;
-            }
-            .main-content {
-                margin-left: 60px;
-            }
-        }
+        .sidebar ul li:hover, .sidebar ul li.active { background: rgba(79, 70, 229, 0.7); transform: translateX(5px); }
+        .main-content { margin-left: 280px; padding: 20px 28px; height: 100vh; overflow-y: auto; background: #f8fafc; }
+        .stat-card { background: white; border-radius: 24px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); margin-bottom: 24px; }
+        .right-side-camera { background: linear-gradient(145deg, #1e293b, #0f172a); color: white; border-radius: 28px; padding: 20px; }
+        .btn-gradient { background: linear-gradient(95deg, #4F46E5, #7C3AED); border: none; color: white; font-weight: 600; }
+        .section-toggle { display: none; }
+        .section-toggle.active { display: block; }
+        .navbar-custom { background: white; border-radius: 28px; padding: 12px 24px; margin-bottom: 24px; }
+        .distance-table th, .distance-table td { vertical-align: middle; }
+        .image-gallery img { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+        .image-gallery img:hover { transform: scale(1.05); border-color: #4F46E5; }
+        .stage-badge { background: #e9ecef; padding: 5px 12px; border-radius: 40px; font-size: 0.8rem; }
+        @media (max-width: 768px) { .sidebar { width: 70px; } .sidebar span { display: none; } .main-content { margin-left: 70px; } }
     </style>
 </head>
 <body>
 
-<!-- Login Page -->
+<!-- LOGIN -->
 <div id="loginPage" class="login-container">
     <div class="login-card">
-        <div class="login-header">
-            <h3><i class="fas fa-signal"></i> GSM Dashboard</h3>
-            <p>Please login to continue</p>
-        </div>
+        <div class="text-center mb-4"><h3><i class="fas fa-tower-cell me-2"></i>GSM Pro Suite</h3><p>Distance Table | 10-Image Vault</p></div>
         <form id="loginForm">
-            <div class="mb-3">
-                <label for="username" class="form-label">Username</label>
-                <input type="text" class="form-control" id="username" placeholder="Enter username" required>
-            </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" class="form-control" id="password" placeholder="Enter password" required>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Login</button>
-            <div class="mt-3 text-center">
-                <small>Default: admin / admin123</small>
-            </div>
+            <input type="text" class="form-control mb-3" id="username" placeholder="Username" required>
+            <input type="password" class="form-control mb-3" id="password" placeholder="Password" required>
+            <button type="submit" class="btn btn-gradient w-100">Access Dashboard</button>
+            <div class="mt-3 text-center text-muted small">admin / admin123</div>
         </form>
     </div>
 </div>
 
-<!-- Dashboard -->
+<!-- DASHBOARD -->
 <div id="dashboardPage" class="dashboard-container">
-    <!-- Sidebar -->
     <div class="sidebar">
-        <h4><i class="fas fa-signal"></i> GSM Dashboard</h4>
+        <h4 class="pt-3"><i class="fas fa-microchip"></i> <span>GSM Core</span></h4>
         <ul>
-            <li class="active" onclick="showPage('dashboard', this)">
-                <i class="fas fa-home"></i> <span>Dashboard</span>
-            </li>
-            <li onclick="showPage('history', this)">
-                <i class="fas fa-history"></i> <span>History</span>
-            </li>
-            <li onclick="showPage('settings', this)">
-                <i class="fas fa-cog"></i> <span>Settings</span>
-            </li>
-            <li onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
-            </li>
+            <li class="active" onclick="showPage('dashboard', this)"><i class="fas fa-chart-line"></i> <span>Live Hub</span></li>
+            <li onclick="showPage('graphs', this)"><i class="fas fa-chart-pie"></i> <span>Graphs & Metrics</span></li>
+            <li onclick="showPage('distance', this)"><i class="fas fa-table-list"></i> <span>Distance Table</span></li>
+            <li onclick="showPage('camera', this)"><i class="fas fa-camera-retro"></i> <span>Camera + 5-Stage</span></li>
+            <li onclick="showPage('gallery', this)"><i class="fas fa-images"></i> <span>Image Vault (10)</span></li>
+            <li onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span>Exit</span></li>
         </ul>
     </div>
-
-    <!-- Main Content -->
     <div class="main-content">
-        <!-- Top Navbar -->
-        <div class="navbar d-flex justify-content-between align-items-center">
-            <h5 id="pageTitle">Dashboard</h5>
-            <div>
-                <span class="me-3"><i class="fas fa-user"></i> Welcome, User</span>
-                <button class="btn-logout" onclick="logout()">Logout</button>
-            </div>
+        <div class="navbar-custom d-flex justify-content-between align-items-center">
+            <h5 id="pageTitle" class="mb-0 fw-bold">Live Hub</h5>
+            <div><i class="fas fa-sim-card"></i> GSM: <span class="badge bg-success">Ready</span></div>
         </div>
 
-        <!-- Dashboard Page -->
-        <div id="dashboardPageContent" class="page-section active">
+        <!-- PAGE 1: DASHBOARD (overview) -->
+        <div id="dashboardPageContent" class="section-toggle active">
             <div class="row">
-                <!-- Left Side - Comments -->
+                <div class="col-md-7">
+                    <div class="stat-card"><h6><i class="fas fa-chart-line"></i> Live Signal Trend</h6><canvas id="liveGraphCanvas" height="180"></canvas></div>
+                </div>
+                <div class="col-md-5">
+                    <div class="stat-card"><h6><i class="fas fa-camera"></i> Latest Captured Image</h6><div id="latestImagePreview" class="text-center"><img id="latestDashboardImg" src="" style="max-width:100%; max-height:160px; display:none; border-radius:16px;"><p class="text-muted">No image yet. Use Camera tab.</p></div></div>
+                    <div class="stat-card"><h6><i class="fas fa-ruler"></i> Recent Distance Entry</h6><div id="recentDistanceDisplay">—</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: GRAPHS & METRICS -->
+        <div id="graphsPageContent" class="section-toggle">
+            <div class="stat-card"><h5>GSM Signal Strength (dBm)</h5><canvas id="fullGraphCanvas" height="200"></canvas><div class="mt-2"><button class="btn btn-sm btn-outline-primary" onclick="addRandomPoint()">+ Add Point</button><button class="btn btn-sm btn-outline-secondary ms-2" onclick="resetGraph()">Reset</button></div></div>
+            <div class="row mt-3"><div class="col-md-6"><div class="stat-card"><canvas id="barChartCanvas" height="180"></canvas></div></div><div class="col-md-6"><div class="stat-card"><canvas id="doughnutChartCanvas" height="180"></canvas></div></div></div>
+        </div>
+
+        <!-- PAGE 3: DISTANCE TABLE (ID, Distance, Timestamp, Barchart Placeholder) -->
+        <div id="distancePageContent" class="section-toggle">
+            <div class="stat-card">
+                <h5><i class="fas fa-arrows-alt-h"></i> Distance Measurement & Table</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3"><label>Point A X</label><input type="number" id="distAx" class="form-control" value="0"></div>
+                    <div class="col-md-3"><label>Point A Y</label><input type="number" id="distAy" class="form-control" value="0"></div>
+                    <div class="col-md-3"><label>Point B X</label><input type="number" id="distBx" class="form-control" value="3"></div>
+                    <div class="col-md-3"><label>Point B Y</label><input type="number" id="distBy" class="form-control" value="4"></div>
+                </div>
+                <button class="btn btn-primary me-2" onclick="addDistanceToTable()"><i class="fas fa-plus-circle"></i> Compute & Add to Table</button>
+                <button class="btn btn-info" onclick="clearDistanceTable()"><i class="fas fa-trash"></i> Clear All</button>
+                
+                <!-- Distance Table -->
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered distance-table">
+                        <thead class="table-dark"><tr><th>ID</th><th>Distance (units)</th><th>Timestamp</th><th>Bar Chart (Visual)</th></tr></thead>
+                        <tbody id="distanceTableBody"><tr><td colspan="4" class="text-center">No distance records. Add one above.</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="alert alert-secondary mt-2"><i class="fas fa-chart-simple"></i> <strong>Distance Barchart Preview:</strong> <canvas id="distanceBarCanvas" height="80" style="max-height:100px"></canvas></div>
+            </div>
+        </div>
+
+        <!-- PAGE 4: CAMERA + 5-STAGE ENTRY + FINAL IMAGE SHOW -->
+        <div id="cameraPageContent" class="section-toggle">
+            <div class="row">
                 <div class="col-md-6">
-                    <div class="comments-section">
-                        <h5><i class="fas fa-comments"></i> Recent Comments</h5>
-                        <div id="commentsList">
-                            <div class="comment-item">
-                                <strong>John Doe:</strong> GSM module working perfectly!
-                            </div>
-                            <div class="comment-item">
-                                <strong>Jane Smith:</strong> Great dashboard design.
-                            </div>
-                            <div class="comment-item">
-                                <strong>Mike Johnson:</strong> I received the SMS successfully.
-                            </div>
-                        </div>
-                        <div class="mt-3">
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="commentInput" placeholder="Add a comment...">
-                                <button class="btn btn-light" onclick="addComment()">Post</button>
-                            </div>
+                    <div class="right-side-camera text-center">
+                        <h5><i class="fas fa-video"></i> Live Camera</h5>
+                        <video id="videoElement" autoplay playsinline style="width:100%; border-radius: 24px; max-height: 260px; background:#000;"></video>
+                        <div class="mt-3 d-flex gap-2 justify-content-center flex-wrap">
+                            <button class="btn btn-success btn-sm" onclick="capturePhotoForStage()"><i class="fas fa-camera"></i> Capture</button>
+                            <button class="btn btn-warning btn-sm" onclick="stopCamera()"><i class="fas fa-stop"></i> Stop</button>
+                            <button class="btn btn-secondary btn-sm" onclick="startCamera()"><i class="fas fa-play"></i> Start</button>
                         </div>
                     </div>
                 </div>
-
-                <!-- Right Side - Image Upload -->
                 <div class="col-md-6">
-                    <div class="right-side">
-                        <h5><i class="fas fa-image"></i> Upload Image</h5>
-                        <div class="upload-area" onclick="document.getElementById('imageInput').click()">
-                            <i class="fas fa-cloud-upload-alt"></i>
-                            <p>Click to upload or drag & drop</p>
-                            <small>Supported: JPG, PNG, GIF</small>
-                            <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                    <div class="stat-card">
+                        <h5><i class="fas fa-layer-group"></i> 5-Stage Input Process</h5>
+                        <p>Enter values step by step (stage 1 to 5). After final stage, image appears!</p>
+                        <div class="mb-2" id="stageIndicator">📍 Stage: <strong id="currentStageLabel">1</strong> / 5</div>
+                        <div class="input-group mb-3">
+                            <input type="text" id="stageValue" class="form-control" placeholder="Enter value for stage ...">
+                            <button class="btn btn-primary" onclick="processStage()">Submit Stage</button>
                         </div>
-                        <div id="imagePreview" class="mt-3 text-center">
-                            <p>No image uploaded yet</p>
+                        <div id="stageHistory" class="small text-muted">Values: [ ]</div>
+                        <hr>
+                        <h6>🏁 Final Stage Result Image:</h6>
+                        <div id="finalStageImageArea" class="text-center border rounded p-2 bg-light" style="min-height: 150px;">
+                            <img id="finalStageImg" src="" style="max-width:100%; max-height:140px; display:none;">
+                            <p id="noFinalImgMsg">Complete 5 stages to reveal captured image.</p>
                         </div>
+                        <button class="btn btn-outline-success mt-2 w-100" onclick="saveCurrentCaptureToVault()"><i class="fas fa-database"></i> Save this image to Vault (max 10)</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- History Page -->
-        <div id="historyPageContent" class="page-section">
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-history"></i> GSM Activity History</h5>
+        <!-- PAGE 5: IMAGE VAULT (store atleast 10 images) -->
+        <div id="galleryPageContent" class="section-toggle">
+            <div class="stat-card">
+                <h5><i class="fas fa-photo-video"></i> Image Vault — Stored Captures (Max 10)</h5>
+                <div id="imageGalleryContainer" class="row g-3 image-gallery mt-2">
+                    <!-- Dynamic images will appear here -->
                 </div>
-                <div class="card-body">
-                    <div id="historyList">
-                        <div class="history-item">
-                            <div class="d-flex justify-content-between">
-                                <span><strong>AT Command:</strong> AT+CMGS</span>
-                                <small class="text-muted">2 minutes ago</small>
-                            </div>
-                            <div class="mt-1">
-                                <span class="badge bg-success">Success</span>
-                                <small>Message: "Hello from GSM module"</small>
-                            </div>
-                        </div>
-                        <div class="history-item">
-                            <div class="d-flex justify-content-between">
-                                <span><strong>AT Command:</strong> AT+CMGF=1</span>
-                                <small class="text-muted">5 minutes ago</small>
-                            </div>
-                            <div class="mt-1">
-                                <span class="badge bg-success">Success</span>
-                                <small>Set text mode</small>
-                            </div>
-                        </div>
-                        <div class="history-item">
-                            <div class="d-flex justify-content-between">
-                                <span><strong>AT Command:</strong> AT</span>
-                                <small class="text-muted">10 minutes ago</small>
-                            </div>
-                            <div class="mt-1">
-                                <span class="badge bg-info">Checking connection</span>
-                                <small>GSM module connected</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Settings Page -->
-        <div id="settingsPageContent" class="page-section">
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-cog"></i> GSM Settings</h5>
-                </div>
-                <div class="card-body">
-                    <form>
-                        <div class="mb-3">
-                            <label class="form-label">Phone Number</label>
-                            <input type="text" class="form-control" value="+2507XXXXXXXX" placeholder="Enter phone number">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Message</label>
-                            <textarea class="form-control" rows="3">Hello from GSM module</textarea>
-                        </div>
-                        <button type="button" class="btn btn-primary" onclick="sendSMS()">
-                            <i class="fas fa-paper-plane"></i> Send SMS
-                        </button>
-                    </form>
-                </div>
+                <div class="mt-3"><button class="btn btn-danger btn-sm" onclick="clearAllImages()"><i class="fas fa-trash-alt"></i> Delete All Images</button></div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Login Logic
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
+    // ------------------------- LOGIN -------------------------
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const username = document.getElementById('username').value;
-        const password = document.getElementById('password').value;
-        
-        if (username === 'admin' && password === 'admin123') {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        if (user === 'admin' && pass === 'admin123') {
             document.getElementById('loginPage').style.display = 'none';
-            document.getElementById('dashboardPage').style.display = 'block';
-        } else {
-            alert('Invalid credentials! Try: admin / admin123');
-        }
+            document.getElementById('dashboardPage').style.display = 'flex';
+            initAllSystems();
+        } else alert('Invalid credentials');
     });
 
-    // Page Navigation
+    // ---------- GLOBAL VARIABLES ----------
+    let liveChart, fullLineChart, barChart, doughnutChart, distanceBarChart;
+    let signalData = [44, 48, 52, 55, 58, 62, 60, 65, 68, 66];
+    let cameraStream = null;
+    let capturedPhotoRaw = null;       // store base64 of latest capture (for staging)
+    let finalStageImageData = null;     // final image after 5 stages
+    let storedImages = [];              // array of base64 strings (max 10)
+    
+    // Distance Table Array
+    let distanceRecords = [];   // each { id, distance, timestamp }
+    let nextId = 1;
+    
+    // 5-Stage logic
+    let currentStage = 1;
+    let stageValues = [];
+    
+    // Chart.js Distance Barchart
+    function updateDistanceBarChart() {
+        const distances = distanceRecords.map(rec => rec.distance);
+        const labels = distanceRecords.map(rec => `ID ${rec.id}`);
+        if(distanceBarChart) distanceBarChart.destroy();
+        const ctx = document.getElementById('distanceBarCanvas').getContext('2d');
+        distanceBarChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: labels.length ? labels : ['No Data'], datasets: [{ label: 'Distance (units)', data: distances.length ? distances : [0], backgroundColor: '#4F46E5' }] },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+        });
+    }
+    
+    // Add distance to table (ID, Distance, Timestamp)
+    function addDistanceToTable() {
+        let ax = parseFloat(document.getElementById('distAx').value) || 0;
+        let ay = parseFloat(document.getElementById('distAy').value) || 0;
+        let bx = parseFloat(document.getElementById('distBx').value) || 0;
+        let by = parseFloat(document.getElementById('distBy').value) || 0;
+        let dist = Math.hypot(bx - ax, by - ay);
+        let timestamp = new Date().toLocaleString();
+        let newRecord = { id: nextId++, distance: dist.toFixed(4), timestamp: timestamp, rawDist: dist };
+        distanceRecords.push(newRecord);
+        renderDistanceTable();
+        updateDistanceBarChart();
+        // update recent distance on dashboard
+        document.getElementById('recentDistanceDisplay').innerHTML = `<span class="badge bg-info">ID ${newRecord.id} : ${dist.toFixed(3)} units @ ${timestamp}</span>`;
+        addSystemMessage(`Distance recorded: ${dist.toFixed(3)} units`);
+    }
+    
+    function renderDistanceTable() {
+        const tbody = document.getElementById('distanceTableBody');
+        if(distanceRecords.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center">No distance records. Add one above.</td></tr>';
+            return;
+        }
+        let html = '';
+        distanceRecords.forEach(rec => {
+            // mini bar inside cell as representation (simple progress style)
+            let barWidth = Math.min(100, (rec.rawDist / 20) * 100);
+            let barHtml = `<div class="progress" style="height:8px;"><div class="progress-bar bg-primary" style="width: ${barWidth}%"></div></div><small>${rec.distance}</small>`;
+            html += `<tr><td>${rec.id}</td><td>${rec.distance}</td><td>${rec.timestamp}</td><td>${barHtml}</td></tr>`;
+        });
+        tbody.innerHTML = html;
+    }
+    
+    function clearDistanceTable() { distanceRecords = []; nextId = 1; renderDistanceTable(); updateDistanceBarChart(); document.getElementById('recentDistanceDisplay').innerHTML = '—'; }
+    
+    // GRAPHS 
+    function initGraphs() {
+        const liveCtx = document.getElementById('liveGraphCanvas').getContext('2d');
+        liveChart = new Chart(liveCtx, { type: 'line', data: { labels: signalData.map((_,i)=>i+1), datasets: [{ label: 'Signal Strength', data: signalData, borderColor: '#4F46E5', fill: true }] } });
+        const fullCtx = document.getElementById('fullGraphCanvas').getContext('2d');
+        fullLineChart = new Chart(fullCtx, { type: 'line', data: { labels: signalData.map((_,i)=>`P${i+1}`), datasets: [{ label: 'GSM dBm', data: signalData, borderColor: '#F59E0B' }] } });
+        const barCtx = document.getElementById('barChartCanvas').getContext('2d');
+        barChart = new Chart(barCtx, { type: 'bar', data: { labels: ['Mon','Tue','Wed','Thu','Fri'], datasets: [{ label: 'Throughput', data: [88, 102, 95, 120, 135], backgroundColor: '#3B82F6' }] } });
+        const doughCtx = document.getElementById('doughnutChartCanvas').getContext('2d');
+        doughnutChart = new Chart(doughCtx, { type: 'doughnut', data: { labels: ['Efficient','Standby','Loss'], datasets: [{ data: [72, 20, 8], backgroundColor: ['#10B981','#FBBF24','#EF4444'] }] } });
+        updateDistanceBarChart();
+    }
+    function updateAllGraphs() { if(liveChart) { liveChart.data.datasets[0].data = signalData; liveChart.update(); } if(fullLineChart) { fullLineChart.data.datasets[0].data = signalData; fullLineChart.update(); } }
+    function addRandomPoint() { let newVal = Math.floor(Math.random() * 35) + 45; signalData.push(newVal); if(signalData.length > 15) signalData.shift(); updateAllGraphs(); }
+    function resetGraph() { signalData = [44,48,52,55,58,62,60,65,68,66]; updateAllGraphs(); }
+    
+    // CAMERA FUNCTIONS
+    async function startCamera() {
+        if(cameraStream) stopCamera();
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            cameraStream = stream;
+            const video = document.getElementById('videoElement');
+            if(video) video.srcObject = stream;
+        } catch(e) { alert("Camera permission needed"); }
+    }
+    function stopCamera() { if(cameraStream) { cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; const video=document.getElementById('videoElement'); if(video) video.srcObject=null; } }
+    function capturePhotoForStage() {
+        const video = document.getElementById('videoElement');
+        if(!video || !video.videoWidth) { alert("Start camera first."); return; }
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        capturedPhotoRaw = canvas.toDataURL('image/jpeg', 0.9);
+        addSystemMessage("📸 Photo captured! Now go through 5 stages to confirm.");
+    }
+    
+    // 5-STAGE PROCESS
+    function processStage() {
+        let inputVal = document.getElementById('stageValue').value.trim();
+        if(inputVal === "") { alert("Please enter a value for stage "+currentStage); return; }
+        stageValues.push(inputVal);
+        document.getElementById('stageValue').value = '';
+        document.getElementById('stageHistory').innerHTML = `Values: [ ${stageValues.join(', ')} ]`;
+        if(currentStage < 5) {
+            currentStage++;
+            document.getElementById('currentStageLabel').innerText = currentStage;
+            addSystemMessage(`Stage ${currentStage-1} completed: "${inputVal}" → Stage ${currentStage} ready`);
+        } 
+        else if(currentStage === 5) {
+            // final stage: show captured image
+            if(capturedPhotoRaw) {
+                finalStageImageData = capturedPhotoRaw;
+                const finalImg = document.getElementById('finalStageImg');
+                finalImg.src = finalStageImageData;
+                finalImg.style.display = 'block';
+                document.getElementById('noFinalImgMsg').style.display = 'none';
+                addSystemMessage("✅ 5 stages completed! Captured image revealed.");
+                // Also update dashboard preview
+                const dashImg = document.getElementById('latestDashboardImg');
+                dashImg.src = finalStageImageData;
+                dashImg.style.display = 'block';
+                document.querySelector('#latestImagePreview p')?.setAttribute('style','display:none');
+            } else {
+                alert("No camera capture yet. Please capture an image first using 'Capture' button.");
+                return;
+            }
+            // reset stages after final? we keep but user can do new round by resetting stages manually
+            resetStageProcess();
+        }
+    }
+    
+    function resetStageProcess() {
+        currentStage = 1;
+        stageValues = [];
+        document.getElementById('currentStageLabel').innerText = '1';
+        document.getElementById('stageHistory').innerHTML = 'Values: [ ]';
+        document.getElementById('stageValue').value = '';
+        // do not reset image, keep but allow override if recaptured
+        addSystemMessage("Stage process reset. You can start a new 5-stage journey.");
+    }
+    
+    function saveCurrentCaptureToVault() {
+        if(!finalStageImageData && !capturedPhotoRaw) { alert("No image available. Complete 5 stages or capture an image first."); return; }
+        let imgToStore = finalStageImageData || capturedPhotoRaw;
+        if(!imgToStore) { alert("No captured image."); return; }
+        if(storedImages.length >= 10) { alert("Image Vault limit reached (10). Delete some to add new."); return; }
+        storedImages.push(imgToStore);
+        renderImageGallery();
+        addSystemMessage(`Image stored! Vault now has ${storedImages.length}/10 images.`);
+    }
+    
+    function renderImageGallery() {
+        const gallery = document.getElementById('imageGalleryContainer');
+        if(storedImages.length === 0) { gallery.innerHTML = '<div class="col-12 text-center text-muted">No images stored. Capture via Camera tab & save to vault.</div>'; return; }
+        let html = '';
+        storedImages.forEach((imgSrc, idx) => {
+            html += `<div class="col-3 col-md-2 text-center"><img src="${imgSrc}" class="img-thumbnail" onclick="viewFullImage('${imgSrc}')"><br><small class="text-muted">#${idx+1}</small><button class="btn btn-sm btn-danger mt-1" onclick="removeImage(${idx})"><i class="fas fa-trash"></i></button></div>`;
+        });
+        gallery.innerHTML = html;
+    }
+    function removeImage(index) { storedImages.splice(index,1); renderImageGallery(); addSystemMessage("Image removed from vault."); }
+    function clearAllImages() { storedImages = []; renderImageGallery(); addSystemMessage("All images cleared."); }
+    function viewFullImage(src) { window.open(src, '_blank'); }
+    
+    function addSystemMessage(msg) { console.log("[Sys] "+msg); }
+    
+    // PAGE NAVIGATION & CAMERA STATE
     function showPage(page, element) {
-        // Remove active class from all menu items
-        document.querySelectorAll('.sidebar ul li').forEach(li => {
-            li.classList.remove('active');
-        });
-        // Add active class to clicked menu item
-        if (element) {
-            element.classList.add('active');
-        }
-        
-        // Hide all pages
-        document.querySelectorAll('.page-section').forEach(section => {
-            section.classList.remove('active');
-        });
-        
-        // Show selected page
+        document.querySelectorAll('.sidebar ul li').forEach(li => li.classList.remove('active'));
+        if(element) element.classList.add('active');
+        document.querySelectorAll('.section-toggle').forEach(sec => sec.classList.remove('active'));
         document.getElementById(page + 'PageContent').classList.add('active');
-        document.getElementById('pageTitle').textContent = page.charAt(0).toUpperCase() + page.slice(1);
+        let titles = { dashboard:'Live Hub', graphs:'Graphs & Metrics', distance:'Distance Table', camera:'Camera + 5-Stage', gallery:'Image Vault' };
+        document.getElementById('pageTitle').innerHTML = titles[page] || page;
+        if(page === 'camera') { startCamera(); } else { stopCamera(); }
+        if(page === 'gallery') renderImageGallery();
+        if(page === 'distance') updateDistanceBarChart();
     }
-
-    // Logout
-    function logout() {
-        if (confirm('Are you sure you want to logout?')) {
-            document.getElementById('dashboardPage').style.display = 'none';
-            document.getElementById('loginPage').style.display = 'flex';
-            document.getElementById('username').value = '';
-            document.getElementById('password').value = '';
-            // Reset to dashboard view
-            showPage('dashboard', document.querySelector('.sidebar ul li:first-child'));
-        }
+    
+    function initAllSystems() {
+        initGraphs();
+        startCamera();
+        // preload some demo records for table example
+        let demo1 = { id: nextId++, distance: "5.0000", timestamp: new Date().toLocaleString(), rawDist:5 };
+        let demo2 = { id: nextId++, distance: "8.0623", timestamp: new Date().toLocaleString(), rawDist:8.0623 };
+        distanceRecords.push(demo1, demo2);
+        renderDistanceTable();
+        updateDistanceBarChart();
+        document.getElementById('recentDistanceDisplay').innerHTML = `<span class="badge bg-info">Latest: ID ${demo2.id} : ${demo2.distance} units</span>`;
+        // demo gallery image maybe placeholder but empty
+        renderImageGallery();
+        setInterval(() => {
+            if(Math.random() > 0.75) {
+                let newVal = Math.min(85, Math.max(35, signalData[signalData.length-1] + (Math.random()*6-3)));
+                signalData.push(newVal);
+                if(signalData.length>14) signalData.shift();
+                updateAllGraphs();
+            }
+        }, 6000);
     }
-
-    // Add Comment
-    function addComment() {
-        const input = document.getElementById('commentInput');
-        const comment = input.value.trim();
-        if (comment) {
-            const commentsList = document.getElementById('commentsList');
-            const newComment = document.createElement('div');
-            newComment.className = 'comment-item';
-            newComment.innerHTML = `<strong>You:</strong> ${comment}`;
-            commentsList.prepend(newComment);
-            input.value = '';
-        }
-    }
-
-    // Image Upload
-    function handleImageUpload(event) {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const preview = document.getElementById('imagePreview');
-                preview.innerHTML = `
-                    <img src="${e.target.result}" class="img-fluid rounded" style="max-height: 300px;">
-                    <p class="mt-2"><small>Uploaded: ${file.name}</small></p>
-                `;
-            };
-            reader.readAsDataURL(file);
-        }
-    }
-
-    // Send SMS Simulation
-    function sendSMS() {
-        alert('SMS sent successfully!\nThis simulates the GSM module functionality.');
-        // Add to history
-        const historyList = document.getElementById('historyList');
-        const newHistory = document.createElement('div');
-        newHistory.className = 'history-item';
-        newHistory.innerHTML = `
-            <div class="d-flex justify-content-between">
-                <span><strong>AT Command:</strong> AT+CMGS</span>
-                <small class="text-muted">Just now</small>
-            </div>
-            <div class="mt-1">
-                <span class="badge bg-success">Success</span>
-                <small>Message sent via GSM</small>
-            </div>
-        `;
-        historyList.prepend(newHistory);
-    }
-
-    // Add Enter key support for comments
-    document.getElementById('commentInput').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            addComment();
-        }
-    });
-
-    // Auto-login on page load (for demo purposes)
-    // Remove this in production
-    setTimeout(() => {
-        // Uncomment for auto-login demo
-        // document.getElementById('username').value = 'admin';
-        // document.getElementById('password').value = 'admin123';
-        // document.getElementById('loginForm').dispatchEvent(new Event('submit'));
-    }, 100);
+    
+    function logout() { if(confirm("Exit?")) { if(cameraStream) stopCamera(); document.getElementById('dashboardPage').style.display = 'none'; document.getElementById('loginPage').style.display = 'flex'; } }
+    
+    // Quick dashboard refresh distance display
+    window.addDistanceToTable = addDistanceToTable;
+    window.clearDistanceTable = clearDistanceTable;
+    window.addRandomPoint = addRandomPoint;
+    window.resetGraph = resetGraph;
+    window.capturePhotoForStage = capturePhotoForStage;
+    window.processStage = processStage;
+    window.saveCurrentCaptureToVault = saveCurrentCaptureToVault;
+    window.removeImage = removeImage;
+    window.clearAllImages = clearAllImages;
+    window.startCamera = startCamera;
+    window.stopCamera = stopCamera;
+    window.showPage = showPage;
+    window.logout = logout;
+    window.computeDistance = addDistanceToTable; // alias
+    
+    document.getElementById('loginForm').addEventListener('submit',(e)=>e.preventDefault());
 </script>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
