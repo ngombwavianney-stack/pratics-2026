@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distance Monitoring Dashboard</title>
+
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            color: white;
+            text-align: center;
+        }
+
+        .settings-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="color"] {
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 35px;
+            height: 35px;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+        }
+
+        .card-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            width: 250px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        #latest-distance {
+            color: #4dadff;
+        }
+
+        #latest-time {
+            color: #ff6b6b;
+            font-size: 18px;
+        }
+
+        table {
+            width: 95%;
+            margin: auto;
+            border-collapse: collapse;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        th {
+            background: var(--primary-color);
+            padding: 15px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .status-near {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        .status-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .status-far {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .btn-delete {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #cc0000;
+        }
+
+        @media(max-width:768px){
+            table{
+                font-size:14px;
+            }
+
+            .card{
+                width:100%;
+                max-width:300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="settings-panel">
+        <span>Theme:</span>
+        <input type="color" id="colorPicker" value="#007bff">
+    </div>
+
+    <h2>📡 Distance Monitoring Dashboard</h2>
+
+    <div class="card-container">
+
+        <div class="card">
+            <h3>LATEST DISTANCE</h3>
+            <p id="latest-distance">-- cm</p>
+        </div>
+
+        <div class="card">
+            <h3>LATEST TIMESTAMP</h3>
+            <p id="latest-time">--</p>
+        </div>
+
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Distance (cm)</th>
+                <th>Timestamp</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="data-table">
+        </tbody>
+    </table>
+
+    <script>
+
+        // Theme Color Picker
+        document.getElementById('colorPicker').addEventListener('input', function(e) {
+            document.documentElement.style.setProperty(
+                '--primary-color',
+                e.target.value
+            );
+        });
+
+        // Load Data
+        function loadData() {
+
+            fetch('db_data/select.php')
+                .then(response => response.json())
+                .then(data => {
+
+                    const tableBody = document.getElementById('data-table');
+                    tableBody.innerHTML = "";
+
+                    if(data.length > 0){
+
+                        document.getElementById('latest-distance').innerText =
+                            data[0].distance + " cm";
+
+                        document.getElementById('latest-time').innerText =
+                            data[0].created_at;
+
+                        data.forEach(row => {
+
+                            let statusClass = "";
+                            let statusText = "";
+
+                            if(row.distance < 20){
+                                statusText = "NEAR";
+                                statusClass = "status-near";
+                            }
+                            else if(row.distance < 100){
+                                statusText = "MEDIUM";
+                                statusClass = "status-medium";
+                            }
+                            else{
+                                statusText = "FAR";
+                                statusClass = "status-far";
+                            }
+
+                            tableBody.innerHTML += `
+                                <tr>
+                                    <td>${row.id}</td>
+                                    <td>${row.distance} cm</td>
+                                    <td>${row.created_at}</td>
+                                    <td class="${statusClass}">
+                                        ${statusText}
+                                    </td>
+                                    <td>
+                                        <button class="btn-delete"
+                                            onclick="deleteRow(${row.id})">
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+
+                })
+                .catch(error => {
+                    console.error("Error loading data:", error);
+                });
+        }
+
+        // Delete Record
+        function deleteRow(id) {
+
+            if(confirm("Are you sure you want to delete this record?")) {
+
+                fetch(`ALVC/delete.php?id=${id}`)
+                    .then(response => response.text())
+                    .then(() => {
+                        loadData();
+                    });
+            }
+        }
+
+        // Auto Refresh Every 5 Seconds
+        setInterval(loadData, 5000);
+
+        // Initial Load
+        window.onload = loadData;
+
+    </script>
+
+</body>
+</html>
