@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Records Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* Theme Color Panel */
+        .theme-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 20px;
+            border-radius: 50px;
+            width: fit-content;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-panel span {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        #colorPicker {
+            width: 40px;
+            height: 40px;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            background: transparent;
+            padding: 0;
+            outline: none;
+        }
+
+        /* Headings */
+        h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        h2 {
+            color: white;
+            font-size: 22px;
+            margin: 0 0 15px 0;
+            font-weight: 500;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary-color, #007bff);
+            display: inline-block;
+        }
+
+        /* Cards Row */
+        .cards-row {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 30px;
+            flex: 1;
+            min-width: 180px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .info-card h3 {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .info-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4dadff;
+        }
+
+        .info-card .value-time {
+            font-size: 18px;
+            color: #ff6b6b;
+        }
+
+        /* Table Styles - Compact */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 15px 0 25px 0;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+        }
+
+        th {
+            background: var(--primary-color, #007bff);
+            padding: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Status Colors */
+        .status-near {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        .status-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .status-far {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* Delete Button */
+        .btn-delete {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #cc0000;
+            transform: scale(0.98);
+        }
+
+        /* Camera Gallery - Compact, no extra spaces */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .capture-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .capture-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* No image - compact text area */
+        .capture-info {
+            padding: 15px;
+        }
+
+        .capture-info p {
+            margin: 8px 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+            padding-bottom: 6px;
+        }
+
+        .capture-info p:last-child {
+            border-bottom: none;
+        }
+
+        .capture-info b {
+            color: white;
+            font-weight: 600;
+        }
+
+        .capture-info .label {
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: normal;
+        }
+
+        .capture-info .value-text {
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+
+        /* No extra margins or spaces */
+        .no-extra-space {
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- Theme Color Panel -->
+    <div class="theme-panel">
+        <span>Theme Color:</span>
+        <input type="color" id="colorPicker" value="#007bff">
+    </div>
+
+    <!-- Main Title -->
+    <h1>IoT Distance and Camera Monitoring Dashboard</h1>
+    <div class="subtitle">Real-time sensor data and camera records</div>
+
+    <!-- Latest Info Cards -->
+    <div class="cards-row">
+        <div class="info-card">
+            <h3>LATEST DISTANCE</h3>
+            <div class="value" id="latest-distance">-- cm</div>
+        </div>
+        <div class="info-card">
+            <h3>LATEST TIMESTAMP</h3>
+            <div class="value value-time" id="latest-time">--</div>
+        </div>
+    </div>
+
+    <!-- Data Table - Only ONE row -->
+    <h2>Sensor Records</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Distance (cm)</th>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="data-table">
+                <!-- Only ONE row will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Camera Records Section - Compact, no extra spaces -->
+    <h2>Captured Camera Records</h2>
+    <div id="camera-gallery" class="gallery">
+        <!-- Dynamic camera records will appear here - compact, no extra spaces -->
+    </div>
+</div>
+
+<script>
+    // Theme Color Changer
+    const colorPicker = document.getElementById('colorPicker');
+    colorPicker.addEventListener('input', function(e) {
+        document.documentElement.style.setProperty('--primary-color', e.target.value);
+    });
+
+    // Data Structure - Only ONE row in table
+    let sensorData = [
+        {
+            id: 1,
+            distance: 15,
+            created_at: "2026-06-01 10:30:00"
+        }
+    ];
+
+    // Camera Records - Compact, no extra spacing
+    let cameraRecords = [
+        {
+            id: 1,
+            distance: 15,
+            created_at: "2026-06-01 10:30:00"
+        },
+        {
+            id: 2,
+            distance: 55,
+            created_at: "2026-06-01 10:32:00"
+        },
+        {
+            id: 3,
+            distance: 125,
+            created_at: "2026-06-01 10:35:00"
+        }
+    ];
+
+    // Get status based on distance
+    function getStatus(distance) {
+        if (distance < 20) {
+            return { text: "NEAR", class: "status-near" };
+        } else if (distance < 100) {
+            return { text: "MEDIUM", class: "status-medium" };
+        } else {
+            return { text: "FAR", class: "status-far" };
+        }
+    }
+
+    // Render the entire dashboard
+    function renderDashboard() {
+        // Update latest distance and timestamp from first (and only) sensor record
+        if (sensorData.length > 0) {
+            const latest = sensorData[0];
+            document.getElementById('latest-distance').innerHTML = latest.distance + " cm";
+            document.getElementById('latest-time').innerHTML = latest.created_at;
+        } else {
+            document.getElementById('latest-distance').innerHTML = "-- cm";
+            document.getElementById('latest-time').innerHTML = "--";
+        }
+
+        // Render sensor data table - ONLY ONE ROW
+        const tableBody = document.getElementById('data-table');
+        tableBody.innerHTML = "";
+
+        if (sensorData.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px;">No sensor records found</td></tr>';
+        } else {
+            // Only one row - no extra rows
+            sensorData.forEach(row => {
+                const status = getStatus(row.distance);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.id}</td>
+                    <td>${row.distance} cm</td>
+                    <td>${row.created_at}</td>
+                    <td class="${status.class}">${status.text}</td>
+                    <td><button class="btn-delete" onclick="deleteRecord(${row.id})">Delete</button></td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Render camera gallery - COMPACT, NO EXTRA SPACES
+        const gallery = document.getElementById('camera-gallery');
+        gallery.innerHTML = "";
+
+        if (cameraRecords.length === 0) {
+            gallery.innerHTML = '<div class="empty-state">No camera records available</div>';
+        } else {
+            cameraRecords.forEach(record => {
+                const status = getStatus(record.distance);
+                const card = document.createElement('div');
+                card.className = 'capture-card';
+                // Compact text only - no extra spaces or images
+                card.innerHTML = `
+                    <div class="capture-info">
+                        <p><span class="label">ID:</span> <span class="value-text">${record.id}</span></p>
+                        <p><span class="label">Distance:</span> <span class="value-text">${record.distance} cm</span></p>
+                        <p><span class="label">Timestamp:</span> <span class="value-text">${record.created_at}</span></p>
+                        <p><span class="label">Status:</span> <span class="${status.class} value-text">${status.text}</span></p>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+        }
+    }
+
+    // Delete function - removes from both arrays
+    function deleteRecord(id) {
+        if (confirm("Are you sure you want to delete this record?")) {
+            // Remove from sensor data
+            sensorData = sensorData.filter(item => item.id !== id);
+            // Remove from camera records
+            cameraRecords = cameraRecords.filter(item => item.id !== id);
+            // Re-render the dashboard
+            renderDashboard();
+            
+            // In production with real backend, uncomment this:
+            /*
+            fetch('ALVC/delete.php?id=' + id)
+                .then(response => response.text())
+                .then(() => {
+                    loadData();
+                });
+            */
+        }
+    }
+
+    // Load data from backend (for production)
+    // Uncomment this when your PHP backend is ready
+    /*
+    function loadData() {
+        fetch('db_data/select.php')
+            .then(response => response.json())
+            .then(data => {
+                sensorData = data.slice(0, 1);
+                cameraRecords = data;
+                renderDashboard();
+            })
+            .catch(error => {
+                console.error("Error loading data:", error);
+            });
+    }
+    */
+
+    // Initial render
+    renderDashboard();
+
+    // For real backend integration, replace renderDashboard() with loadData()
+    // and uncomment the functions above
+</script>
+
+</body>
+</html>
